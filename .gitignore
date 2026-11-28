@@ -1,0 +1,7 @@
+# Fichiers locaux produits par le script (à côté du .ahk)
+decode_usage.ini
+decode_debug.log
+
+# Clés locales. Le script ne lit pas ces fichiers : il passe par les variables d'environnement.
+.env
+.env.*

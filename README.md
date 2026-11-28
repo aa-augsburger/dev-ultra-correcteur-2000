@@ -2,7 +2,7 @@
 
 Le nom est un peu large pour la tâche : prendre le texte du champ actif, l'envoyer à un modèle d'IA, et coller la version corrigée à la place.
 
-Le message est traité comme du français de Suisse romande, tapé vite sans regarder le clavier. Le modèle rétablit les espaces, les accents, les majuscules et la ponctuation, développe les abréviations SMS `auj`, `pr`, `cme`, `bcp`, `ds`, `tjrs` et `jsp`, et ramène un mot déformé vers le mot français le plus probable. Il ne résume pas le texte.
+Le message est traité comme du français de Suisse romande, tapé vite sans regarder le clavier. Le modèle rétablit les espaces, les accents, les majuscules et la ponctuation, développe les abréviations SMS `auj`, `pr`, `cme`, `bcp`, `ds`, `tjr`/`tjrs`, `jsp`, `mtn`/`mnt`/`jmnt`, `tkt`, `stp`, `svp`, `pk`/`pq`, `pcq`, `qqn`, `qqch`, `dc`, `bjr`, `slt`, `vrmt`, `tt`, `tlm` et `jpp`, et ramène un mot déformé vers le mot français le plus probable. `mdr`, `ptdr`, `lol` et les emojis restent tels quels. Il ne résume pas le texte.
 
 ## Prérequis
 

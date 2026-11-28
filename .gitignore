@@ -1,0 +1,7 @@
+# Fichiers produits à côté du script
+decode_usage.ini
+decode_debug.log
+
+# Secrets locaux
+.env
+.env.*

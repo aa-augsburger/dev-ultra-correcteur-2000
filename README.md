@@ -9,14 +9,14 @@ Le message est traité comme du français de Suisse romande, tapé vite sans reg
 - Windows
 - [AutoHotkey v2](https://www.autohotkey.com/) (le fichier commence par `#Requires AutoHotkey v2.0`)
 
-Le moteur par défaut du fichier est `haiku`. Les autres moteurs demandent, selon le cas, Ollama en local ou une clé d'API. Le détail est plus bas.
+Les raccourcis utilisent Haiku, donc la variable `ANTHROPIC_API_KEY`. `PROVIDER`, le moteur par défaut du fichier, vaut `deepseek`. Le détail est plus bas.
 
 ## Installation
 
 1. Installer AutoHotkey v2.
 2. Déposer `dev-ultra-correcteur-2000.ahk` dans un dossier dont le chemin peut rester fixe.
-3. Ouvrir le script et choisir `PROVIDER` (voir plus bas).
-4. Définir la clé d'API si ce moteur en a une.
+3. Les raccourcis sont fixés sur Haiku. Changer `PROVIDER` ne les déplace pas (voir plus bas).
+4. Définir `ANTHROPIC_API_KEY`, sans quoi les raccourcis s'arrêtent.
 5. Double-cliquer le fichier pour le lancer.
 
 L'icône d'AutoHotkey reste dans la zone de notification. Après une modification du script, clic droit sur l'icône, puis Reload Script.
@@ -32,16 +32,24 @@ Les clés sont lues au démarrage du script. Un raccourci de démarrage ne voit 
 
 ## Raccourcis
 
-Les deux raccourcis corrigent tout le champ : `Ctrl+A`, copie, envoi au modèle, puis `Ctrl+V`. Le presse-papiers d'origine est remis en place ensuite. Un texte vide est laissé tel quel.
+Chaque raccourci reprend tout le champ : `Ctrl+A`, copie, envoi à Haiku, puis `Ctrl+V`. Le presse-papiers d'origine est remis en place ensuite. Un texte vide est laissé tel quel.
 
-| Raccourci | Portée |
+| Raccourci | Effet |
 | --- | --- |
-| `Ctrl` + `<` | Partout. Sur un clavier suisse, c'est la touche à gauche du Y (code scan `SC056`). |
-| `,,` | Deux virgules de suite, sans caractère de fin. Désactivé dans quelques applis, liste en bas. |
+| `,,` | Correction rapide |
+| `,,,` | Correction avec réflexion |
+| `--` | Version formelle rapide |
+| `---` | Version formelle avec réflexion |
+
+`,,` et `--` déclenchent tout de suite une attente de 0,4 s. La touche lue pendant ce délai n'est pas écrite dans le champ. Une troisième virgule, ou un troisième tiret, choisit la version avec réflexion. Sinon, c'est la version rapide.
+
+La correction garde le ton du message. La version formelle le réécrit en français soigné, du genre e-mail ou courrier, avec le même sens, sans formule de politesse ni signature ajoutées. Avec réflexion, Haiku prend le temps de relire. En version formelle, cette relecture porte sur l'ensemble du message.
+
+Les quatre raccourcis appellent Haiku (`claude-haiku-5-5`), quelle que soit la valeur de `PROVIDER`.
 
 ## Choix du moteur
 
-`PROVIDER`, en haut du script, prend exactement l'une de ces valeurs. La casse compte. Toute autre valeur envoie la requête à Ollama.
+`PROVIDER`, en haut du script, vaut `deepseek`. Il prend exactement l'une de ces valeurs. La casse compte. Toute autre valeur envoie la requête à Ollama. Les raccourcis ne s'en servent pas : ils appellent toujours Haiku.
 
 | `PROVIDER` | Adresse | Modèle | Clé |
 | --- | --- | --- | --- |
@@ -94,13 +102,15 @@ Trois réglages, en haut du script :
 
 Le compteur du jour est enregistré dans `decode_usage.ini`, à côté du script (une ligne par date `yyyyMMdd`). Il est augmenté au moment de lancer l'appel : une clé manquante, une erreur ou une réponse refusée compte quand même. Une réponse vide est aussi copiée dans `decode_debug.log`, au même endroit. Ces deux fichiers restent locaux.
 
-## Applis où `,,` est désactivé
+## Applis où les raccourcis sont désactivés
 
-Taper `,,` ne déclenche rien quand la fenêtre active est l'une de celles-ci :
+`,,`, `,,,`, `--` et `---` ne partent pas quand la fenêtre active est l'une de celles-ci :
 
 - Visual Studio Code (`Code.exe`)
 - Windows Terminal (`WindowsTerminal.exe`)
 - PowerShell (`powershell.exe`)
 - Invite de commandes (`cmd.exe`)
 
-`Ctrl` + `<` continue de fonctionner dans ces fenêtres. Les autres programmes gardent les deux raccourcis.
+## Licence
+
+Licence MIT. Le texte complet est dans [`LICENSE`](LICENSE). Copyright (c) 2026 Antoine Augsburger.

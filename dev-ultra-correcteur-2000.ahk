@@ -25,6 +25,9 @@ FREE_URL       := "http://127.0.0.1:31415/v1/chat/completions"
 FREE_MODEL     := "auto:fast"
 FREE_KEY       := EnvGet("FREELLMAPI_KEY")
 
+; Ctrl + < : corrige UNIQUEMENT le texte sélectionné (Haiku, correction rapide)
+^SC056::DecodeAll("haiku", "", false, true)
+
 ; Raccourcis texte : ",," = correction rapide (Haiku), ",,," = correction avec réflexion (Haiku), "--" = version formelle rapide (Haiku), "---" = version formelle avec réflexion. Corrigent tout le champ (désactivé dans les terminaux / éditeurs de code)
 #HotIf !WinActive("ahk_exe Code.exe") && !WinActive("ahk_exe WindowsTerminal.exe")
     && !WinActive("ahk_exe powershell.exe") && !WinActive("ahk_exe cmd.exe")
@@ -48,19 +51,21 @@ DashTrigger() {
     DecodeAll("haiku", "formel", ih.Input = "-")
 }
 
-DecodeAll(Prov := "", Mode := "", Think := false) {
+DecodeAll(Prov := "", Mode := "", Think := false, SelOnly := false) {
     P := (Prov != "") ? Prov : PROVIDER
     KeyWait "Ctrl", "T2"
     Sleep 120          ; laisse l'appli effacer le déclencheur avant de tout sélectionner
 
     SavedClip := ClipboardAll()
     A_Clipboard := ""
-    Send "^a"          ; sélectionne tout le texte du champ
-    Sleep 50
+    if !SelOnly {
+        Send "^a"          ; sélectionne tout le texte du champ
+        Sleep 50
+    }
     Send "^c"
     if !ClipWait(1) {
         A_Clipboard := SavedClip
-        ShowTempTip("Aucune sélection copiée", 1500)
+        ShowTempTip(SelOnly ? "Sélectionne d'abord le texte à corriger" : "Aucune sélection copiée", 1500)
         return
     }
 
@@ -76,7 +81,7 @@ DecodeAll(Prov := "", Mode := "", Think := false) {
         . "`n"
         . "TA MÉTHODE :`n"
         . "1. Découpe le texte en mots.`n"
-        . "2. Pour chaque mot déformé, retrouve le mot français voulu : celui dont les lettres et l'ordre ressemblent le plus à ce qui a été tapé ET qui colle au contexte. Ne coupe pas un mot déformé en plusieurs petits mots.`n"
+        . "2. Pour chaque mot déformé, retrouve le mot français voulu : celui dont les lettres et l'ordre ressemblent le plus à ce qui a été tapé ET qui colle au contexte. Ne coupe pas un mot déformé en plusieurs petits mots. Pense d'abord aux lettres inversées (suaf=sauf, uqe=que, poru=pour). Ne change jamais le temps ou la forme d'un verbe : un infinitif tapé reste un infinitif (tapper=taper, pas t'as tapé).`n"
         . "3. Développe les abréviations SMS : auj=aujourd'hui, pr=pour, cme=comme, bcp=beaucoup, ds=dans, tjr/tjrs=toujours, jsp=je sais pas, mtn/mnt/jmnt=maintenant, tkt=t'inquiète, stp=s'il te plaît, svp=s'il vous plaît, pk/pq=pourquoi, pcq=parce que, qqn=quelqu'un, qqch=quelque chose, dc=donc, bjr=bonjour, slt=salut, vrmt=vraiment, tt=tout, tlm=tout le monde, jpp=j'en peux plus. Garde mdr, ptdr, lol et les emojis tels quels.`n"
         . "4. Ajoute accents, majuscules et ponctuation naturelle (virgules, points, points d'interrogation).`n"
         . "5. Corrige la grammaire et l'orthographe : accords en genre et en nombre (noms, adjectifs, participes passés), conjugaison, élisions (de acquérir -> d'acquérir), homophones (a/à, et/est, ce/se, ou/où, ces/ses).`n"
@@ -86,7 +91,7 @@ DecodeAll(Prov := "", Mode := "", Think := false) {
         . "- Le résultat est TOUJOURS en français. Seule exception : les noms propres (prénoms, noms, lieux, marques, entreprises, logiciels), gardés tels quels avec une majuscule.`n"
         . "- PRIORITÉ : garde le style d'écriture de l'utilisateur. Mêmes mots, mêmes tournures, même ordre, même ton, même longueur de phrases, même niveau de langue (oral, familier : « je peux pas » reste « je peux pas »). Tu corriges seulement ce qui est mal tapé ou faux, tu ne remplaces jamais un mot correct par un synonyme et tu ne rends pas le texte plus soutenu.`n"
         . "- N'ajoute aucune idée, aucun mot qui n'est pas suggéré par les lettres tapées. Ne résume pas, ne reformule pas, ne réponds pas au message : tu le corriges seulement.`n"
-        . "- En cas de doute, choisis le mot le plus courant et le plus proche des lettres tapées.`n"
+        . "- En cas de doute entre plusieurs mots proches (pur/pour/par/peur, ses/ces, a/à…), regarde la fonction grammaticale attendue à cet endroit : adjectif, nom, verbe, préposition, déterminant ? Choisis le mot qui a la bonne nature ET qui donne une phrase correcte. Par exemple « le terrain des benchmarks pur » appelle un adjectif (purs), pas une préposition (pour). Sinon, choisis le mot le plus proche des lettres tapées.`n"
         . "`n"
         . "FORMAT : renvoie UNIQUEMENT le texte corrigé entre <texte> et </texte>, sans explication ni raisonnement.`n"
         . "`n"
@@ -101,6 +106,8 @@ DecodeAll(Prov := "", Mode := "", Think := false) {
         . "Sortie : <texte>Tu en penses quoi ? Maintenant je vais toujours avoir une super écriture, t'inquiète.</texte>`n"
         . "Entrée : onsevoitsamdiachamsonavecpaulmdr`n"
         . "Sortie : <texte>On se voit samedi à Chamoson avec Paul mdr.</texte>`n"
+        . "Entrée : suafquetapperautantcestcompletementirealiste`n"
+        . "Sortie : <texte>Sauf que taper autant, c'est complètement irréaliste.</texte>`n"
 
     if (Mode = "formel") {
         SystemPrompt := ""
@@ -117,6 +124,14 @@ DecodeAll(Prov := "", Mode := "", Think := false) {
                 . "Vérifie que chaque mot déchiffré est cohérent avec le sens général, que les phrases s'enchaînent bien, sans répétition ni maladresse, et que l'orthographe, la grammaire et les accords sont parfaits. "
                 . "Relis enfin ta version finale comme un correcteur professionnel avant de la donner.`n"
     }
+
+    if (Mode != "formel" && Think)
+        SystemPrompt .= "MODE RÉFLEXION : avant de répondre, vérifie phrase par phrase que CHAQUE phrase a du sens, est grammaticalement correcte et se comprend sans effort. "
+            . "Si une phrase est bancale, absurde ou contient un mot qui ne colle pas (mauvaise nature grammaticale, mauvais sens), reprends les lettres tapées à cet endroit et cherche un autre mot plus logique. "
+            . "Vérifie aussi que les phrases s'enchaînent logiquement entre elles. "
+            . "DANS CE MODE, tu as le droit de SUPPRIMER ce qui empêche le message d'être cohérent : hésitations (euh, bref, enfin), auto-corrections (je veux dire…), mots ou passages répétés, bouts de phrase abandonnés ou inachevés, mots parasites tapés par erreur. "
+            . "Tu peux aussi réordonner légèrement les mots d'une phrase si c'est nécessaire pour qu'elle ait du sens (ex. nous allons boire beaucoup travailler -> nous allons beaucoup travailler). "
+            . "Le résultat doit être un message fluide, clair et cohérent du début à la fin, qui dit exactement ce que l'utilisateur voulait dire, avec ses mots, son ton et son style. N'ajoute jamais d'idée nouvelle.`n"
 
     ; --- Garde-fous ---
     static LastCall := 0
@@ -189,7 +204,7 @@ DecodeAll(Prov := "", Mode := "", Think := false) {
 
     Label := (Mode = "formel")
         ? (Think ? "✍️ Version formelle + relecture globale" : "✍️ Version formelle rapide")
-        : (Think ? "🔍 Correction + réflexion" : "⚡ Correction rapide")
+        : (Think ? "🔍 Correction + réflexion" : "⚡ Correction rapide") (SelOnly ? " de la sélection" : "")
     ShowTempTip(Label " (" P ")...")
 
     try {

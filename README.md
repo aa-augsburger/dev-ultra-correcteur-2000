@@ -32,7 +32,7 @@ Les clés sont lues au démarrage du script. Un raccourci de démarrage ne voit 
 
 ## Raccourcis
 
-Chaque raccourci reprend tout le champ : `Ctrl+A`, copie, envoi à Haiku, puis `Ctrl+V`. Le presse-papiers d'origine est remis en place ensuite. Un texte vide est laissé tel quel.
+Les raccourcis texte reprennent tout le champ : `Ctrl+A`, copie, envoi à Haiku, puis `Ctrl+V`. `Ctrl+<` ne prend que la sélection. Le presse-papiers d'origine est remis en place ensuite. Un texte vide est laissé tel quel.
 
 | Raccourci | Effet |
 | --- | --- |
@@ -40,12 +40,19 @@ Chaque raccourci reprend tout le champ : `Ctrl+A`, copie, envoi à Haiku, puis `
 | `,,,` | Correction avec réflexion |
 | `--` | Version formelle rapide |
 | `---` | Version formelle avec réflexion |
+| Sélection + `Ctrl+<` | Correction rapide de la sélection seulement |
+
+`Ctrl+<` correspond à la touche `<` à gauche du `Y` sur un clavier suisse (code `SC056`). Il faut sélectionner le texte avant : taper `,,` sur une sélection la remplacerait par une virgule. Sans sélection, une infobulle le signale. Ce raccourci marche aussi dans les applis listées plus bas.
 
 `,,` et `--` déclenchent tout de suite une attente de 0,4 s. La touche lue pendant ce délai n'est pas écrite dans le champ. Une troisième virgule, ou un troisième tiret, choisit la version avec réflexion. Sinon, c'est la version rapide.
 
 La correction garde le ton du message. La version formelle le réécrit en français soigné, du genre e-mail ou courrier, avec le même sens, sans formule de politesse ni signature ajoutées. Avec réflexion, Haiku prend le temps de relire. En version formelle, cette relecture porte sur l'ensemble du message.
 
-Les quatre raccourcis appellent Haiku (`claude-haiku-5-5`), quelle que soit la valeur de `PROVIDER`.
+En correction avec réflexion (`,,,`), Haiku vérifie phrase par phrase que le message a du sens. Il peut alors supprimer ce qui gêne la lecture : hésitations (`euh`, `bref`), auto-corrections (`je veux dire…`), passages répétés, bouts de phrase abandonnés. Il peut aussi réordonner légèrement les mots d'une phrase. Il garde les mots et le ton du message et n'ajoute pas d'idée. La correction rapide (`,,`) ne supprime rien.
+
+Pour départager des mots proches (`pur`/`pour`, `ses`/`ces`, `a`/`à`), la consigne demande de regarder la fonction grammaticale attendue à cet endroit. Les lettres inversées (`suaf` = `sauf`) sont envisagées en premier, et un verbe garde son temps (`tapper` reste un infinitif).
+
+Tous les raccourcis appellent Haiku (`claude-haiku-5-5`), quelle que soit la valeur de `PROVIDER`.
 
 ## Choix du moteur
 
@@ -104,7 +111,7 @@ Le compteur du jour est enregistré dans `decode_usage.ini`, à côté du script
 
 ## Applis où les raccourcis sont désactivés
 
-`,,`, `,,,`, `--` et `---` ne partent pas quand la fenêtre active est l'une de celles-ci :
+`,,`, `,,,`, `--` et `---` ne partent pas quand la fenêtre active est l'une de celles-ci (`Ctrl+<` reste actif) :
 
 - Visual Studio Code (`Code.exe`)
 - Windows Terminal (`WindowsTerminal.exe`)
